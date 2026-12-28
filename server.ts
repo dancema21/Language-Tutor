@@ -44,12 +44,25 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Expose-Headers": "Mcp-Session-Id",
 };
 
+const API_KEY = process.env.MCP_API_KEY;
+if (!API_KEY) throw new Error("MCP_API_KEY env var is required");
+
 const app = express();
 app.use(express.json());
 
-// CORS preflight
+// CORS preflight — no auth required so browsers can probe
 app.options("/mcp", (_req, res) => {
   res.set(CORS_HEADERS).status(204).end();
+});
+
+// Auth — applied after preflight, before all MCP routes
+app.use("/mcp", (req, res, next) => {
+  const token = req.headers["authorization"]?.replace("Bearer ", "");
+  if (token !== API_KEY) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  next();
 });
 
 // Inject Accept header so the MCP SDK doesn't 406 on Vibe's requests
