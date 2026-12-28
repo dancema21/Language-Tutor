@@ -1,9 +1,27 @@
 import express from "express";
+import { sheets, auth } from "@googleapis/sheets";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Request, Response } from "express";
+
+// --- Google Sheets ---
+
+const { GOOGLE_SERVICE_ACCOUNT_KEY, SPREADSHEET_ID } = process.env;
+if (!GOOGLE_SERVICE_ACCOUNT_KEY || !SPREADSHEET_ID) {
+  throw new Error("GOOGLE_SERVICE_ACCOUNT_KEY and SPREADSHEET_ID env vars are required");
+}
+
+const key = JSON.parse(Buffer.from(GOOGLE_SERVICE_ACCOUNT_KEY, "base64").toString("utf8"));
+const sheetsClient = sheets({
+  version: "v4",
+  auth: new auth.JWT({
+    email: key.client_email,
+    key: key.private_key,
+    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+  }),
+});
 
 // --- MCP server factory ---
 
@@ -24,6 +42,43 @@ function buildMcpServer() {
         },
       ],
     }),
+  );
+
+  server.registerTool(
+    "save_translation",
+    {
+      description:
+        "Log a translation to the Google Sheet. Call this after translating something for the user.",
+      inputSchema: {
+        source_language: z.string().describe("Language of the original text, e.g. 'en'"),
+        target_language: z.string().describe("Language translated into, e.g. 'fr'"),
+        source_text: z.string().describe("The word or phrase the user asked to translate"),
+        translation: z.string().describe("Its translation"),
+        source_example: z.string().describe("Example sentence using it, in the origin language"),
+        translated_example: z.string().describe("The example sentence in the target language"),
+      },
+    },
+    async (input) => {
+      await sheetsClient.spreadsheets.values.append({
+        spreadsheetId: SPREADSHEET_ID,
+        range: "Sheet1!A:G",
+        valueInputOption: "RAW", // store text as-is, never as a formula
+        requestBody: {
+          values: [
+            [
+              new Date().toISOString(),
+              input.source_language,
+              input.target_language,
+              input.source_text,
+              input.translation,
+              input.source_example,
+              input.translated_example,
+            ],
+          ],
+        },
+      });
+      return { content: [{ type: "text", text: "Translation saved." }] };
+    },
   );
 
   return server;
