@@ -17,14 +17,14 @@ Test with the FastMCP inspector:
 npx fastmcp inspect server.ts
 ```
 
-## Railway deployment
+## Render deployment
 
 1. Push this repo to GitHub.
-2. Create a new Railway project → **Deploy from GitHub repo**.
-3. Railway auto-detects `package.json`, runs `npm install`, then `npm start`.
-4. `railway.toml` sets the start command and health-check path (`/health`).
-5. Railway injects `$PORT` automatically — the server reads it via `process.env.PORT`.
-6. Copy the public Railway URL from the **Domains** panel.
+2. Go to [render.com](https://render.com) → **New** → **Blueprint**.
+3. Connect your GitHub repo — Render picks up `render.yaml` automatically.
+4. Click **Apply** — Render runs `npm install` then `npm start`.
+5. Render injects `$PORT` automatically — the server reads it via `process.env.PORT`.
+6. Copy the public URL from the Render dashboard (e.g. `https://translation-bot.onrender.com`).
 
 ## Mistral Vibe setup
 
@@ -32,7 +32,7 @@ npx fastmcp inspect server.ts
 
 | Field | Value |
 |---|---|
-| URL | `https://<your-railway-domain>.up.railway.app/mcp` |
+| URL | `https://<your-render-service>.onrender.com/mcp` |
 | Transport | Streamable HTTP |
 
 Then ask Vibe: *"Use the ping tool with message hello"*.
