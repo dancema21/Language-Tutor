@@ -3,6 +3,7 @@ services:
     name: translation-bot
     runtime: node
     plan: free
+    rootDir: mcp-server
     buildCommand: npm install
     startCommand: npm start
     envVars:

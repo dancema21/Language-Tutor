@@ -1,45 +1,36 @@
-# translation-bot MCP server
+# translation-bot
 
-Node.js MCP server with Streamable HTTP transport, storing vocabulary in Supabase.
+A language-learning assistant.
 
-Tools: `ping`, `save_translation`.
+| Folder | What it is | Status |
+|---|---|---|
+| `mcp-server/` | MCP server that saves translations to Supabase, deployed on Render | Working |
+| `harness/` | Telegram bot and agent loop on Cloudflare Durable Objects | Not started |
 
-## Setup
+## MCP server
 
-1. Create a Supabase project and run `schema.sql` in its SQL editor.
-2. Set `MCP_API_KEY`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env` (locally) and in Render.
+Node.js, Streamable HTTP transport. Tools: `ping`, `save_translation`.
 
-## Local development
+Set `MCP_API_KEY`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `mcp-server/.env` (locally) and in Render.
+
+### Local development
 
 ```bash
+cd mcp-server
 npm install
-npx tsx watch --env-file=.env server.ts   # restarts on save
+npx tsx watch --env-file=.env server.ts
 ```
 
-Server listens on `http://localhost:8000/mcp`.
+The server listens on `http://localhost:8000/mcp` and expects `Authorization: Bearer <MCP_API_KEY>`.
 
-Test with the FastMCP inspector:
+### Deployment
 
-```bash
-npx fastmcp inspect server.ts
-```
+Render reads `render.yaml`, which builds from `mcp-server/`. Pushing to `main` deploys.
 
-## Render deployment
-
-1. Push this repo to GitHub.
-2. Go to [render.com](https://render.com) → **New** → **Blueprint**.
-3. Connect your GitHub repo — Render picks up `render.yaml` automatically.
-4. Click **Apply** — Render runs `npm install` then `npm start`.
-5. Render injects `$PORT` automatically — the server reads it via `process.env.PORT`.
-6. Copy the public URL from the Render dashboard (e.g. `https://translation-bot.onrender.com`).
-
-## Mistral Vibe setup
-
-**Connectors → Add Connector → Custom MCP Connector**
+### Connecting a client
 
 | Field | Value |
 |---|---|
 | URL | `https://<your-render-service>.onrender.com/mcp` |
 | Transport | Streamable HTTP |
-
-Then ask Vibe: *"Use the ping tool with message hello"*.
+| Authentication | Bearer token: your `MCP_API_KEY` |
