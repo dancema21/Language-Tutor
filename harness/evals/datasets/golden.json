@@ -38,15 +38,15 @@
     "id": "save-003",
     "category": "save_translation",
     "difficulty": "simple",
-    "input": "eterno en francais",
+    "input": "sindacato en francais",
     "expected_tool_call": {
       "name": "save_translation",
       "args": {
         "source_language": "it",
         "target_language": "fr",
-        "source_text": "eterno",
+        "source_text": "sindacato",
         "translation": [
-          "éternel"
+          "syndicat"
         ]
       }
     }
