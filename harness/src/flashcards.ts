@@ -49,18 +49,11 @@ export function toFlashcard(row: Row, language: string): Flashcard {
 export function renderCard(session: Session, revealed: boolean): { html: string; buttons: Button[] } {
   const { front, back } = session.cards[session.index]!;
   const data = (action: string) => `fc:${session.id}:${session.index}:${action}`;
-  const lines = [
-    `<i>Card ${session.index + 1} of ${session.cards.length}</i>`,
-    "",
-    `${flag(front.language)}  <b>${escape(front.text)}</b>`,
-  ];
-  if (revealed) {
-    lines.push(
-      `${flag(back.language)}  <b>${escape(back.text)}</b>`,
-      "",
-      `<blockquote><i>${escape(back.example)}</i>\n${escape(front.example)}</blockquote>`,
-    );
-  }
+  // Front: the word and its example sentence, both to be translated. Back: their translations.
+  const side = ({ language, text, example }: Side) =>
+    `${flag(language)}  <b>${escape(text)}</b>\n<blockquote><i>${escape(example)}</i></blockquote>`;
+  const lines = [`<i>Card ${session.index + 1} of ${session.cards.length}</i>`, "", side(front)];
+  if (revealed) lines.push("", side(back));
   const stop = { text: "⏹ Stop", callback_data: data("stop") };
   const buttons = revealed
     ? [
