@@ -9,17 +9,39 @@ export interface Update {
     chat: { id: number; type: string };
     from?: { id: number };
   };
+  callback_query?: {
+    id: string;
+    data?: string;
+    from: { id: number };
+    message?: { message_id: number; chat: { id: number; type: string } };
+  };
 }
 
-export async function sendMessage(env: Env, chatId: number, text: string) {
+export type Button = { text: string; callback_data: string };
+
+async function call(env: Env, method: string, body: unknown) {
   const base = env.TELEGRAM_API_URL ?? "https://api.telegram.org";
+  const response = await fetch(`${base}/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  // Don't log the URL: it contains the bot token.
+  if (!response.ok) console.error(`Telegram ${method} failed: ${response.status}`);
+}
+
+// Stops the spinner on the tapped button.
+export const answerCallback = (env: Env, id: string) => call(env, "answerCallbackQuery", { callback_query_id: id });
+
+export const removeButtons = (env: Env, chatId: number, messageId: number) =>
+  call(env, "editMessageReplyMarkup", { chat_id: chatId, message_id: messageId });
+
+export async function sendMessage(env: Env, chatId: number, text: string, buttons?: Button[]) {
   for (let start = 0; start < text.length; start += MAX_LENGTH) {
-    const response = await fetch(`${base}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text: text.slice(start, start + MAX_LENGTH) }),
+    await call(env, "sendMessage", {
+      chat_id: chatId,
+      text: text.slice(start, start + MAX_LENGTH),
+      ...(buttons && { reply_markup: { inline_keyboard: [buttons] } }),
     });
-    // Don't log the URL: it contains the bot token.
-    if (!response.ok) console.error(`Telegram sendMessage failed: ${response.status}`);
   }
 }
