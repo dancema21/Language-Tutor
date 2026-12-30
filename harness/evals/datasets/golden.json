@@ -1,0 +1,231 @@
+[
+  {
+    "id": "save-001",
+    "category": "save_translation",
+    "difficulty": "simple",
+    "input": "hello in french",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "en",
+        "target_language": "fr",
+        "source_text": "hello",
+        "translation": [
+          "bonjour",
+          "salut"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-002",
+    "category": "save_translation",
+    "difficulty": "simple",
+    "input": "manger en italien",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "manger",
+        "translation": [
+          "mangiare"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-003",
+    "category": "save_translation",
+    "difficulty": "simple",
+    "input": "eterno en francais",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "it",
+        "target_language": "fr",
+        "source_text": "eterno",
+        "translation": [
+          "éternel"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-004",
+    "category": "save_translation",
+    "difficulty": "simple",
+    "input": "how do you say dog in italian?",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "en",
+        "target_language": "it",
+        "source_text": "dog",
+        "translation": [
+          "cane"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-005",
+    "category": "save_translation",
+    "difficulty": "simple",
+    "input": "comment dit-on fenêtre en anglais",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "en",
+        "source_text": "fenetre",
+        "translation": [
+          "window"
+        ]
+      }
+    }
+  },
+  {
+    "id": "none-001",
+    "category": "save_translation",
+    "difficulty": "simple",
+    "input": "hello",
+    "expected_tool_call": null
+  },
+  {
+    "id": "none-002",
+    "category": "save_translation",
+    "difficulty": "simple",
+    "input": "how are you?",
+    "expected_tool_call": null
+  },
+  {
+    "id": "save-006",
+    "category": "save_translation",
+    "difficulty": "middle",
+    "input": "je ne veux pas en italien",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "je ne veux pas",
+        "translation": [
+          "non voglio"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-007",
+    "category": "save_translation",
+    "difficulty": "middle",
+    "input": "i would like a coffee in italian",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "en",
+        "target_language": "it",
+        "source_text": "i would like a coffee",
+        "translation": [
+          "vorrei un caffè"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-008",
+    "category": "save_translation",
+    "difficulty": "middle",
+    "input": "nous avons mangé en italien",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "nous avons mangé",
+        "translation": [
+          "abbiamo mangiato"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-009",
+    "category": "save_translation",
+    "difficulty": "middle",
+    "input": "domani en français",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "it",
+        "target_language": "fr",
+        "source_text": "domani",
+        "translation": [
+          "demain"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-010",
+    "category": "save_translation",
+    "difficulty": "middle",
+    "input": "comment dit-on 'save' en italien",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "en",
+        "target_language": "it",
+        "source_text": "save",
+        "translation": [
+          "salvare",
+          "risparmiare"
+        ]
+      }
+    }
+  },
+  {
+    "id": "none-003",
+    "category": "save_translation",
+    "difficulty": "middle",
+    "input": "merci, c'est très clair",
+    "expected_tool_call": null
+  },
+  {
+    "id": "save-011",
+    "category": "save_translation",
+    "difficulty": "hard",
+    "input": "il pleut des cordes en italien",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "il pleut des cordes",
+        "translation": [
+          "piove a catinelle",
+          "piove a dirotto"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-012",
+    "category": "save_translation",
+    "difficulty": "hard",
+    "input": "in bocca al lupo en français",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "it",
+        "target_language": "fr",
+        "source_text": "in bocca al lupo",
+        "translation": [
+          "bonne chance",
+          "merde"
+        ]
+      }
+    }
+  }
+]
