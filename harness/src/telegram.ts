@@ -36,12 +36,20 @@ export const answerCallback = (env: Env, id: string) => call(env, "answerCallbac
 export const removeButtons = (env: Env, chatId: number, messageId: number) =>
   call(env, "editMessageReplyMarkup", { chat_id: chatId, message_id: messageId });
 
-export async function sendMessage(env: Env, chatId: number, text: string, buttons?: Button[]) {
+// Editing a message without reply_markup also removes its buttons.
+export const editCard = (env: Env, chatId: number, messageId: number, html: string) =>
+  call(env, "editMessageText", { chat_id: chatId, message_id: messageId, text: html, parse_mode: "HTML" });
+
+export const sendCard = (env: Env, chatId: number, html: string, buttons: Button[]) =>
+  call(env, "sendMessage", {
+    chat_id: chatId,
+    text: html,
+    parse_mode: "HTML",
+    reply_markup: { inline_keyboard: [buttons] },
+  });
+
+export async function sendMessage(env: Env, chatId: number, text: string) {
   for (let start = 0; start < text.length; start += MAX_LENGTH) {
-    await call(env, "sendMessage", {
-      chat_id: chatId,
-      text: text.slice(start, start + MAX_LENGTH),
-      ...(buttons && { reply_markup: { inline_keyboard: [buttons] } }),
-    });
+    await call(env, "sendMessage", { chat_id: chatId, text: text.slice(start, start + MAX_LENGTH) });
   }
 }

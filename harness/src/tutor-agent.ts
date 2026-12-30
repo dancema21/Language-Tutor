@@ -2,7 +2,8 @@ import { AIChatAgent } from "@cloudflare/ai-chat";
 import { streamAgent } from "./agent-core";
 import type { Env } from "./env";
 import { connectTools, proposalOnly, save, stopAfterProposal, type Translation } from "./mcp";
-import { removeButtons, sendMessage } from "./telegram";
+import { card } from "./card";
+import { editCard, removeButtons, sendCard, sendMessage } from "./telegram";
 
 type Incoming = { chatId: number; text: string };
 type Tap = { chatId: number; messageId: number; data: string };
@@ -58,18 +59,9 @@ export class TutorAgent extends AIChatAgent<Env> {
     const pending = await this.ctx.storage.get<Pending>("pending");
     if (!pending) return;
     const { id, args } = pending;
-    const text = [
-      "Save this?",
-      `${args.source_language} → ${args.target_language}`,
-      "",
-      `${args.source_text} → ${args.translation}`,
-      "",
-      args.source_example,
-      args.translated_example,
-    ].join("\n");
-    await sendMessage(this.env, chatId, text, [
+    await sendCard(this.env, chatId, card(args, "💾 <b>Save to your vocabulary?</b>"), [
       { text: "✅ Save", callback_data: `save:${id}` },
-      { text: "✖ Discard", callback_data: `discard:${id}` },
+      { text: "✖️ Discard", callback_data: `discard:${id}` },
     ]);
   }
 
@@ -82,17 +74,19 @@ export class TutorAgent extends AIChatAgent<Env> {
 
   async decide({ chatId, messageId, data }: Tap) {
     const [action, id] = data.split(":");
-    await removeButtons(this.env, chatId, messageId);
     const pending = await this.ctx.storage.get<Pending>("pending");
-    if (!pending || pending.id !== id) return; // old or already used button
+    if (!pending || pending.id !== id) return removeButtons(this.env, chatId, messageId); // old button
     await this.ctx.storage.delete("pending"); // first, so a second tap can't save twice
 
     let outcome = "Discarded.";
+    let status = "🗑 <i>Discarded</i>";
     if (action === "save") {
+      await editCard(this.env, chatId, messageId, card(pending.args, "⏳ <i>Saving…</i>"));
       const saved = await save(pending.args, this.env.MCP_URL, this.env.MCP_API_KEY);
       outcome = saved ? "Saved ✓" : "Could not save. Ask me for the translation again.";
+      status = saved ? "✅ <b>Saved</b>" : "⚠️ <b>Could not save.</b> Ask me for the translation again.";
     }
-    await sendMessage(this.env, chatId, outcome);
+    await editCard(this.env, chatId, messageId, card(pending.args, status));
     // Tell the model what happened, for the next turn.
     await this.persistMessages([
       ...this.messages,
