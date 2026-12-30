@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "eval": "tsx --env-file=.dev.vars evals/run.ts",
+    "eval": "node --env-file=.dev.vars --import braintrust/hook.mjs --import tsx evals/run.ts",
     "eval:judge": "tsx --env-file=.dev.vars evals/check-judge.ts",
     "typecheck": "tsc"
   },
