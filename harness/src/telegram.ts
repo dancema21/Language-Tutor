@@ -37,8 +37,14 @@ export const removeButtons = (env: Env, chatId: number, messageId: number) =>
   call(env, "editMessageReplyMarkup", { chat_id: chatId, message_id: messageId });
 
 // Editing a message without reply_markup also removes its buttons.
-export const editCard = (env: Env, chatId: number, messageId: number, html: string) =>
-  call(env, "editMessageText", { chat_id: chatId, message_id: messageId, text: html, parse_mode: "HTML" });
+export const editCard = (env: Env, chatId: number, messageId: number, html: string, buttons?: Button[]) =>
+  call(env, "editMessageText", {
+    chat_id: chatId,
+    message_id: messageId,
+    text: html,
+    parse_mode: "HTML",
+    ...(buttons && { reply_markup: { inline_keyboard: [buttons] } }),
+  });
 
 export const sendCard = (env: Env, chatId: number, html: string, buttons: Button[]) =>
   call(env, "sendMessage", {

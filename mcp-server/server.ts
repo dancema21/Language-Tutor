@@ -50,6 +50,77 @@ function buildMcpServer() {
     },
   );
 
+  server.registerTool(
+    "search_translations",
+    {
+      description: "Retrieve saved translations that involve a language, on either side.",
+      inputSchema: {
+        language: z.string().regex(/^[a-zA-Z]{2}$/).describe("2-letter code, e.g. 'it'"),
+        count: z.number().int().min(1).max(20).default(5),
+        method: z.enum(["most_recent", "most_relevant"]).default("most_recent"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ language, count, method }) => {
+      let query = db
+        .from("translations")
+        .select("id, source_language, target_language, source_text, translation, source_example, translated_example")
+        .or(`source_language.ilike.${language},target_language.ilike.${language}`);
+      query =
+        method === "most_recent"
+          ? query.order("timestamp", { ascending: false })
+          : // Never tested first, then lowest success rate, then longest since tested.
+            query
+              .order("success_rate", { ascending: true, nullsFirst: true })
+              .order("last_tested", { ascending: true, nullsFirst: true });
+
+      const { data, error } = await query.limit(count);
+      if (error) {
+        return { content: [{ type: "text", text: `Could not search: ${error.message}` }], isError: true };
+      }
+      return { content: [{ type: "text", text: JSON.stringify({ translations: data }) }] };
+    },
+  );
+
+  server.registerTool(
+    "update_translation_stats",
+    {
+      description: "Record quiz results for saved translations.",
+      inputSchema: {
+        results: z
+          .array(z.object({ translation_id: z.string().uuid(), succeeded: z.boolean() }))
+          .min(1)
+          .max(100),
+      },
+    },
+    async ({ results }) => {
+      for (const { translation_id, succeeded } of results) {
+        const { data: row, error: readError } = await db
+          .from("translations")
+          .select("number_tests, number_tests_succeeded")
+          .eq("id", translation_id)
+          .maybeSingle();
+        if (readError) {
+          return { content: [{ type: "text", text: `Could not read: ${readError.message}` }], isError: true };
+        }
+        if (!row) continue; // deleted since the quiz started
+
+        const { error } = await db
+          .from("translations")
+          .update({
+            number_tests: row.number_tests + 1,
+            number_tests_succeeded: row.number_tests_succeeded + (succeeded ? 1 : 0),
+            last_tested: new Date().toISOString(),
+          })
+          .eq("id", translation_id);
+        if (error) {
+          return { content: [{ type: "text", text: `Could not update: ${error.message}` }], isError: true };
+        }
+      }
+      return { content: [{ type: "text", text: `Recorded ${results.length} results.` }] };
+    },
+  );
+
   return server;
 }
 

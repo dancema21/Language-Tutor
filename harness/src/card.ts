@@ -4,8 +4,8 @@ import type { Translation } from "./mcp";
 const FLAGS: Record<string, string> = { en: "🇬🇧", fr: "🇫🇷", it: "🇮🇹", es: "🇪🇸", de: "🇩🇪", pt: "🇵🇹" };
 
 // Values come from the model, so they must not be read as HTML.
-const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-const flag = (code: string) => FLAGS[code.toLowerCase()] ?? `[${escape(code)}]`;
+export const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+export const flag = (code: string) => FLAGS[code.toLowerCase()] ?? `[${escape(code)}]`;
 
 export function card(t: Translation, status: string) {
   return [

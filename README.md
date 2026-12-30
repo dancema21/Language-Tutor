@@ -9,7 +9,7 @@ A language-learning assistant.
 
 ## MCP server
 
-Node.js, Streamable HTTP transport. Tools: `ping`, `save_translation`.
+Node.js, Streamable HTTP transport. Tools: `ping`, `save_translation`, `search_translations`, `update_translation_stats`.
 
 Set `MCP_API_KEY`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `mcp-server/.env` (locally) and in Render.
 

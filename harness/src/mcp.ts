@@ -1,11 +1,11 @@
 import { createMCPClient } from "@ai-sdk/mcp";
 import { hasToolCall, tool, type ToolSet } from "ai";
 
-// Tools the model is allowed to use.
-const ALLOWED = ["save_translation"];
+// MCP tools the model is allowed to see. The others are only called by our code.
+const MODEL_TOOLS = ["save_translation"];
 
-// A new connection per turn, so a restarted MCP server never leaves us with a stale session.
-export async function connectTools(url?: string, apiKey?: string) {
+// A new connection each time, so a restarted MCP server never leaves us with a stale session.
+export async function connectTools(url?: string, apiKey?: string, allowed = MODEL_TOOLS) {
   const none = { tools: {} as ToolSet, close: async () => {} };
   if (!url || !apiKey) return none;
   try {
@@ -19,7 +19,7 @@ export async function connectTools(url?: string, apiKey?: string) {
       },
     });
     const all = await client.tools();
-    const tools = Object.fromEntries(Object.entries(all).filter(([name]) => ALLOWED.includes(name)));
+    const tools = Object.fromEntries(Object.entries(all).filter(([name]) => allowed.includes(name)));
     return { tools: tools as ToolSet, close: () => client.close() };
   } catch (error) {
     console.error("Could not reach the MCP server:", error);
@@ -54,19 +54,22 @@ export function proposalOnly(tools: ToolSet, onPropose: (args: Translation) => P
 
 export const stopAfterProposal = hasToolCall("save_translation");
 
-// Called by our code once the user has tapped Save.
-export async function save(args: Translation, url?: string, apiKey?: string): Promise<boolean> {
-  const { tools, close } = await connectTools(url, apiKey);
+// Calls an MCP tool from our own code. Returns the result text, or null if it failed.
+export async function callTool(name: string, args: unknown, url?: string, apiKey?: string): Promise<string | null> {
+  const { tools, close } = await connectTools(url, apiKey, [name]);
   try {
-    const execute = tools.save_translation?.execute;
-    if (!execute) return false;
-    const result = (await execute(args, { toolCallId: crypto.randomUUID(), messages: [] } as never)) as {
+    const execute = tools[name]?.execute;
+    if (!execute) return null;
+    const result = (await execute(args as never, { toolCallId: crypto.randomUUID(), messages: [] } as never)) as {
       isError?: boolean;
+      content?: { type: string; text?: string }[];
     };
-    return !result.isError;
+    const text = result.content?.[0]?.text ?? "";
+    if (result.isError) console.error(`${name} failed: ${text}`);
+    return result.isError ? null : text;
   } catch (error) {
-    console.error("Save failed:", error);
-    return false;
+    console.error(`${name} failed:`, error);
+    return null;
   } finally {
     await close();
   }

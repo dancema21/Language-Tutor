@@ -16,7 +16,7 @@ export async function streamAgent(
   messages: UIMessage[],
   tools: ToolSet,
   onDone: () => Promise<void>,
-  stopOn?: StopCondition<ToolSet>,
+  stopOn: StopCondition<ToolSet>[] = [],
 ) {
   const openai = createOpenAI({ apiKey: config.apiKey, baseURL: config.baseURL });
   return streamText({
@@ -25,7 +25,7 @@ export async function streamAgent(
     // Trim whole messages, so a tool call is never separated from its result.
     messages: await convertToModelMessages(messages.slice(-HISTORY_LIMIT)),
     tools,
-    stopWhen: stopOn ? [isStepCount(5), stopOn] : isStepCount(5),
+    stopWhen: [isStepCount(5), ...stopOn],
     onFinish: onDone,
     onError: async ({ error }) => {
       console.error("Model call failed:", error);
