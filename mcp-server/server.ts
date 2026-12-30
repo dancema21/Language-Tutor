@@ -124,6 +124,11 @@ app.post("/mcp", async (req: Request, res: Response) => {
   await session.transport.handleRequest(req, res, req.body);
 });
 
+// No server-initiated stream. The spec requires 405 here: clients read 404 as "session expired".
+app.get("/mcp", (_req, res) => {
+  res.set(CORS_HEADERS).set("Allow", "POST, DELETE, OPTIONS").status(405).end();
+});
+
 app.delete("/mcp", async (req: Request, res: Response) => {
   res.set(CORS_HEADERS);
   const sessionId = req.headers["mcp-session-id"] as string | undefined;
