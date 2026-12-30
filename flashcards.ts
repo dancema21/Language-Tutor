@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { sheets_v4 } from "@googleapis/sheets";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
+import { db } from "./db.ts";
 
 const RESOURCE_URI = "ui://translation-bot/flashcard.html";
 
@@ -25,45 +25,7 @@ const html = readFileSync(new URL("./flashcard.html", import.meta.url), "utf8").
   () => bundle,
 );
 
-// Columns A–J of the sheet:
-// timestamp | source_language | target_language | source_text | translation |
-// source_example | translated_example | number_tests | number_tests_succeeded | last_tested
-type Card = {
-  id: string; // the row's timestamp
-  source_language: string;
-  target_language: string;
-  source_text: string;
-  translation: string;
-  source_example: string;
-  translated_example: string;
-  number_tests: number;
-  number_tests_succeeded: number;
-  last_tested: string;
-};
-
-function toCard(row: unknown[]): Card {
-  const text = (i: number) => String(row[i] ?? "");
-  return {
-    id: text(0),
-    source_language: text(1),
-    target_language: text(2),
-    source_text: text(3),
-    translation: text(4),
-    source_example: text(5),
-    translated_example: text(6),
-    number_tests: Number(row[7] ?? 0) || 0,
-    number_tests_succeeded: Number(row[8] ?? 0) || 0,
-    last_tested: text(9),
-  };
-}
-
-// Never tested first, then lowest success rate, then tested longest ago.
-function byPriority(a: Card, b: Card) {
-  const rate = (c: Card) => (c.number_tests ? c.number_tests_succeeded / c.number_tests : -1);
-  return rate(a) - rate(b) || a.last_tested.localeCompare(b.last_tested);
-}
-
-// Updates are read-then-write, so run them one at a time.
+// Counting is read-then-write, so run the updates one at a time.
 let queue: Promise<unknown> = Promise.resolve();
 function serialize<T>(task: () => Promise<T>): Promise<T> {
   const result = queue.then(task);
@@ -71,10 +33,7 @@ function serialize<T>(task: () => Promise<T>): Promise<T> {
   return result;
 }
 
-export function registerFlashcards(server: McpServer, sheets: sheets_v4.Sheets, spreadsheetId: string) {
-  const readRows = async () =>
-    (await sheets.spreadsheets.values.get({ spreadsheetId, range: "Sheet1!A:J" })).data.values ?? [];
-
+export function registerFlashcards(server: McpServer) {
   registerAppResource(server, "Flashcard", RESOURCE_URI, {}, async () => ({
     contents: [{ uri: RESOURCE_URI, mimeType: RESOURCE_MIME_TYPE, text: html }],
   }));
@@ -96,13 +55,19 @@ export function registerFlashcards(server: McpServer, sheets: sheets_v4.Sheets, 
       _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ count, target_language }) => {
-      const cards = (await readRows())
-        .slice(1) // header
-        .map(toCard)
-        .filter((c) => c.id && c.source_text && c.translation)
-        .filter((c) => !target_language || c.target_language.toLowerCase() === target_language.toLowerCase())
-        .sort(byPriority)
-        .slice(0, count);
+      // Never tested first, then lowest success rate, then tested longest ago.
+      let query = db
+        .from("translations")
+        .select("*")
+        .order("success_rate", { ascending: true, nullsFirst: true })
+        .order("last_tested", { ascending: true, nullsFirst: true })
+        .limit(count);
+      if (target_language) query = query.ilike("target_language", target_language);
+
+      const { data: cards, error } = await query;
+      if (error) {
+        return { content: [{ type: "text", text: `Could not load cards: ${error.message}` }], isError: true };
+      }
       return {
         content: [{ type: "text", text: JSON.stringify({ cards }) }],
         structuredContent: { cards },
@@ -116,26 +81,29 @@ export function registerFlashcards(server: McpServer, sheets: sheets_v4.Sheets, 
       title: "Record quiz result",
       description: "Record whether the user knew a flashcard. Call once per answered card.",
       inputSchema: {
-        id: z.string().describe("The card's id, as returned by get_cards"),
+        id: z.string().uuid().describe("The card's id, as returned by get_cards"),
         correct: z.boolean(),
       },
     },
     async ({ id, correct }) =>
       serialize(async () => {
-        const rows = await readRows();
-        const index = rows.findIndex((row, i) => i > 0 && row[0] === id);
-        if (index < 0) {
-          return { content: [{ type: "text" as const, text: "Card not found." }], isError: true };
-        }
-        const card = toCard(rows[index]!);
+        const fail = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true });
+
+        const { data: card, error: readError } = await db
+          .from("translations")
+          .select("number_tests, number_tests_succeeded")
+          .eq("id", id)
+          .maybeSingle();
+        if (readError || !card) return fail(readError?.message ?? "Card not found.");
+
         const tests = card.number_tests + 1;
         const succeeded = card.number_tests_succeeded + (correct ? 1 : 0);
-        await sheets.spreadsheets.values.update({
-          spreadsheetId,
-          range: `Sheet1!H${index + 1}:J${index + 1}`,
-          valueInputOption: "RAW",
-          requestBody: { values: [[tests, succeeded, new Date().toISOString()]] },
-        });
+        const { error } = await db
+          .from("translations")
+          .update({ number_tests: tests, number_tests_succeeded: succeeded, last_tested: new Date().toISOString() })
+          .eq("id", id);
+        if (error) return fail(error.message);
+
         return { content: [{ type: "text" as const, text: `Recorded: ${succeeded} of ${tests} correct.` }] };
       }),
   );

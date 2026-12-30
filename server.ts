@@ -1,28 +1,11 @@
 import express from "express";
-import { sheets, auth } from "@googleapis/sheets";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { randomUUID } from "node:crypto";
 import { registerFlashcards } from "./flashcards.ts";
+import { db } from "./db.ts";
 import { z } from "zod";
 import type { Request, Response } from "express";
-
-// --- Google Sheets ---
-
-const { GOOGLE_SERVICE_ACCOUNT_KEY, SPREADSHEET_ID } = process.env;
-if (!GOOGLE_SERVICE_ACCOUNT_KEY || !SPREADSHEET_ID) {
-  throw new Error("GOOGLE_SERVICE_ACCOUNT_KEY and SPREADSHEET_ID env vars are required");
-}
-
-const key = JSON.parse(Buffer.from(GOOGLE_SERVICE_ACCOUNT_KEY, "base64").toString("utf8"));
-const sheetsClient = sheets({
-  version: "v4",
-  auth: new auth.JWT({
-    email: key.client_email,
-    key: key.private_key,
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  }),
-});
 
 // --- MCP server factory ---
 
@@ -49,7 +32,7 @@ function buildMcpServer() {
     "save_translation",
     {
       description:
-        "Log a translation to the Google Sheet. Call this after translating something for the user.",
+        "Save a translation to the user's vocabulary. Call this after translating something for the user.",
       inputSchema: {
         source_language: z.string().describe("Language of the original text, e.g. 'en'"),
         target_language: z.string().describe("Language translated into, e.g. 'fr'"),
@@ -60,29 +43,15 @@ function buildMcpServer() {
       },
     },
     async (input) => {
-      await sheetsClient.spreadsheets.values.append({
-        spreadsheetId: SPREADSHEET_ID,
-        range: "Sheet1!A:G",
-        valueInputOption: "RAW", // store text as-is, never as a formula
-        requestBody: {
-          values: [
-            [
-              new Date().toISOString(),
-              input.source_language,
-              input.target_language,
-              input.source_text,
-              input.translation,
-              input.source_example,
-              input.translated_example,
-            ],
-          ],
-        },
-      });
+      const { error } = await db.from("translations").insert(input);
+      if (error) {
+        return { content: [{ type: "text", text: `Could not save: ${error.message}` }], isError: true };
+      }
       return { content: [{ type: "text", text: "Translation saved." }] };
     },
   );
 
-  registerFlashcards(server, sheetsClient, SPREADSHEET_ID!);
+  registerFlashcards(server);
 
   return server;
 }
@@ -137,6 +106,11 @@ app.post("/mcp", async (req: Request, res: Response) => {
 
   const sessionId = req.headers["mcp-session-id"] as string | undefined;
   let session = sessionId ? sessions.get(sessionId) : undefined;
+
+  if (sessionId && !session) {
+    res.status(404).json({ error: "Session not found" });
+    return;
+  }
 
   if (!session) {
     const transport = new StreamableHTTPServerTransport({

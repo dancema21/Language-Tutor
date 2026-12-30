@@ -8,7 +8,7 @@ services:
     envVars:
       - key: MCP_API_KEY
         sync: false
-      - key: SPREADSHEET_ID
+      - key: SUPABASE_URL
         sync: false
-      - key: GOOGLE_SERVICE_ACCOUNT_KEY
+      - key: SUPABASE_SECRET_KEY
         sync: false
