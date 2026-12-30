@@ -2,7 +2,7 @@
 
 Node.js MCP server with Streamable HTTP transport, storing vocabulary in Supabase.
 
-Tools: `ping`, `save_translation`, `get_cards` (flashcard UI via MCP Apps), `record_result`.
+Tools: `ping`, `save_translation`.
 
 ## Setup
 

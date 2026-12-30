@@ -2,7 +2,6 @@ import express from "express";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { randomUUID } from "node:crypto";
-import { registerFlashcards } from "./flashcards.ts";
 import { db } from "./db.ts";
 import { z } from "zod";
 import type { Request, Response } from "express";
@@ -50,8 +49,6 @@ function buildMcpServer() {
       return { content: [{ type: "text", text: "Translation saved." }] };
     },
   );
-
-  registerFlashcards(server);
 
   return server;
 }
