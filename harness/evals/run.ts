@@ -9,11 +9,12 @@ import { readFileSync } from "node:fs";
 import { Eval } from "braintrust";
 
 import { runAgent } from "./task";
+import { exampleChangedScorer } from "./scorers/exampleChanged";
 import { languagesScorer } from "./scorers/languages";
 import { sentencesScorer } from "./scorers/sentences";
 import { toolCallScorer } from "./scorers/toolCall";
 import { translationScorer } from "./scorers/translation";
-import type { AgentOutput, GoldenTestCase, ToolCall } from "./types";
+import type { AgentOutput, GoldenTestCase, Previous, ToolCall } from "./types";
 
 const MODEL = process.env.OPENAI_MODEL ?? "gpt-6-luna";
 
@@ -26,12 +27,12 @@ Eval<string, AgentOutput, ToolCall | null>("Language Tutor", {
     testCases.map((tc) => ({
       input: tc.input,
       expected: tc.expected_tool_call,
-      metadata: { id: tc.id, difficulty: tc.difficulty, category: tc.category },
+      metadata: { id: tc.id, difficulty: tc.difficulty, category: tc.category, previous: tc.previous },
     })),
 
-  task: (input) => runAgent(input, MODEL),
+  task: (input, { metadata }) => runAgent(input, MODEL, metadata.previous as Previous | undefined),
 
-  scores: [toolCallScorer, languagesScorer, translationScorer, sentencesScorer],
+  scores: [toolCallScorer, languagesScorer, translationScorer, exampleChangedScorer, sentencesScorer],
 
   trialCount: Number(process.env.RUNS ?? 1),
   metadata: { model: MODEL },

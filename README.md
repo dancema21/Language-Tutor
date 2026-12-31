@@ -6,7 +6,7 @@ An AI agent for learning languages, used from Telegram. Ask for a translation, r
 - **Context management:** up to 200 messages are kept per chat, and only the last 20 are sent to the model.
 - **Human in the loop:** the model can only *propose* a save. Nothing is written until you tap **Save**.
 - **One MCP server, several clients:** the same tools work from the Telegram agent and from apps such as Vibe from Mistral.
-- **Evals and scorers:** a golden dataset graded by three code scorers and one LLM judge, tracked in Braintrust.
+- **Evals and scorers:** a golden dataset graded by four code scorers and one LLM judge, tracked in Braintrust.
 
 <p align="center">
   <img src="docs/demo.gif" width="320" alt="Demo of the Telegram bot: saving a translation, a flashcard session, then changing an example sentence before saving">
@@ -106,8 +106,9 @@ They check one behaviour: does a request lead to the right `save_translation` pr
 | `tool_call` | Code | The expected tool was called, or none |
 | `languages` | Code | Source and target language codes |
 | `translation` | Code | The translation is in the accepted list, ignoring case and accents |
+| `example_changed` | Code | When asked to change the example, both sentences are new |
 | `sentences` | LLM judge | The example uses the word, reads naturally and matches its translation |
 
-The dataset is `evals/datasets/golden.json`: direct words, phrases, idioms and messages that must not trigger a tool.
+The dataset is `evals/datasets/golden.json`: direct words, phrases, idioms, a follow-up asking to change the example, and messages that must not trigger a tool.
 
 `evals/task.ts` holds a copy of the `save_translation` definition. Keep it in step with the MCP server.

@@ -227,5 +227,33 @@
         ]
       }
     }
+  },
+  {
+    "id": "edit-001",
+    "category": "save_translation",
+    "difficulty": "middle",
+    "previous": {
+      "input": "acheter en italien",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "acheter",
+        "translation": "comprare",
+        "source_example": "Je veux acheter du pain.",
+        "translated_example": "Voglio comprare del pane."
+      }
+    },
+    "input": "change the exemple sentence",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "acheter",
+        "translation": [
+          "comprare"
+        ]
+      }
+    }
   }
 ]

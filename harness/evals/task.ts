@@ -1,10 +1,30 @@
 // One agent turn, as the evals run it. Tools are fakes: nothing is saved.
-import { tool, type ToolSet } from "ai";
+import { tool, type ToolSet, type UIMessage } from "ai";
 import { z } from "zod";
 import { streamAgent } from "../src/agent-core";
 import { flashcardTool, stopAfterFlashcards } from "../src/flashcards";
 import { proposalOnly, stopAfterProposal } from "../src/mcp";
-import type { AgentOutput, Args } from "./types";
+import type { AgentOutput, Args, Previous } from "./types";
+
+const userMessage = (id: string, text: string): UIMessage => ({ id, role: "user", parts: [{ type: "text", text }] });
+
+// The earlier turn, in the shape the Durable Object stores it.
+const earlierTurn = ({ input, args }: Previous): UIMessage[] => [
+  userMessage("0", input),
+  {
+    id: "0-reply",
+    role: "assistant",
+    parts: [
+      {
+        type: "tool-save_translation",
+        toolCallId: "call_0",
+        state: "output-available",
+        input: args,
+        output: "Shown to the user with Save and Discard buttons. Not saved yet.",
+      },
+    ],
+  },
+];
 
 // Same name, description and inputs as the tool on the MCP server. Keep them in step.
 const field = (description: string) => z.string().describe(description);
@@ -23,11 +43,11 @@ const mcpTools: ToolSet = {
   }),
 };
 
-export async function runAgent(input: string, model: string): Promise<AgentOutput> {
+export async function runAgent(input: string, model: string, previous?: Previous): Promise<AgentOutput> {
   const tools = { ...proposalOnly(mcpTools, async () => {}), start_flashcards: flashcardTool(() => {}) };
   const result = await streamAgent(
     { apiKey: process.env.OPENAI_API_KEY!, model },
-    [{ id: "1", role: "user", parts: [{ type: "text", text: input }] }],
+    [...(previous ? earlierTurn(previous) : []), userMessage("1", input)],
     tools,
     async () => {},
     [stopAfterProposal, stopAfterFlashcards],
