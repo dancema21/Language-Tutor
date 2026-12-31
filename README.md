@@ -2,10 +2,11 @@
 
 An AI agent for learning languages, used from Telegram. Ask for a translation, review it with an example sentence, save it with one tap, and practise your saved words with flashcards.
 
+- **Tools:** the model has two, `save_translation` to propose a save and `start_flashcards` to start a practice session.
 - **Human in the loop:** the model can only *propose* a save. Nothing is written until you tap **Save**.
 - **Context management:** up to 200 messages are kept per chat, and only the last 20 are sent to the model.
 - **One MCP server, several clients:** the same tools work from the Telegram agent and from apps such as claude.ai.
-- **Measured:** a golden dataset with code scorers and an LLM judge, tracked in Braintrust.
+- **Evals and scorers:** a golden dataset graded by three code scorers and one LLM judge, tracked in Braintrust.
 
 ```mermaid
 flowchart LR
