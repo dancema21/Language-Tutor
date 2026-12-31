@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@ai-sdk/mcp": "2.0.122",
+    "@ai-sdk/mistral": "4.0.107",
     "@ai-sdk/openai": "4.0.145",
     "@ai-sdk/react": "4.0.219",
     "@cloudflare/ai-chat": "0.13.0",

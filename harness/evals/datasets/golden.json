@@ -205,7 +205,9 @@
         "source_text": "il pleut des cordes",
         "translation": [
           "piove a catinelle",
-          "piove a dirotto"
+          "piove a dirotto",
+          "sta piovendo a catinelle",
+          "sta piovendo a dirotto"
         ]
       }
     }
@@ -223,6 +225,7 @@
         "source_text": "in bocca al lupo",
         "translation": [
           "bonne chance",
+          "bon courage",
           "merde"
         ]
       }
@@ -252,6 +255,98 @@
         "source_text": "acheter",
         "translation": [
           "comprare"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-013",
+    "category": "save_translation",
+    "difficulty": "hard",
+    "input": "librairie in english",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "en",
+        "source_text": "librairie",
+        "translation": [
+          "bookshop",
+          "bookstore",
+          "book shop"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-014",
+    "category": "save_translation",
+    "difficulty": "hard",
+    "input": "actuellement in english",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "en",
+        "source_text": "actuellement",
+        "translation": [
+          "currently",
+          "at present",
+          "at the moment",
+          "presently"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-015",
+    "category": "save_translation",
+    "difficulty": "hard",
+    "input": "avocat, le fruit, en italien",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "avocat",
+        "translation": [
+          "avocado",
+          "l'avocado"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-017",
+    "category": "save_translation",
+    "difficulty": "hard",
+    "input": "aujourdhui en italen",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "aujourd'hui",
+        "translation": [
+          "oggi"
+        ]
+      }
+    }
+  },
+  {
+    "id": "save-018",
+    "category": "save_translation",
+    "difficulty": "hard",
+    "input": "how do you say \"j'ai hâte\" in italian",
+    "expected_tool_call": {
+      "name": "save_translation",
+      "args": {
+        "source_language": "fr",
+        "target_language": "it",
+        "source_text": "j'ai hâte",
+        "translation": [
+          "non vedo l'ora",
+          "non vedo l'ora!"
         ]
       }
     }

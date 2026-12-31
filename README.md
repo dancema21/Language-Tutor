@@ -111,4 +111,25 @@ They check one behaviour: does a request lead to the right `save_translation` pr
 
 The dataset is `evals/datasets/golden.json`: direct words, phrases, idioms, a follow-up asking to change the example, and messages that must not trigger a tool.
 
+### Model comparison
+
+Which model should run the agent? Same prompt, tools, judge (`gpt-6.2-sol`) and 21 cases, each run 5 times.
+
+| Model | Size (parameters) | `tool_call` | `languages` | `translation` | `example_changed` | `sentences` | Time per case |
+|---|---|---|---|---|---|---|---|
+| **`gpt-6-luna`** | not disclosed | **100%** | **100%** | **99%** | **100%** | **99%** | 1.8 s |
+| `mistral-medium-3-5` (Medium 3.5) | 128B | 100% | 100% | 100% | 100% | 94% | 0.7 s |
+| `mistral-small-2603` (Small 4) | 119B, 6B active | 95% | 90% | 84% | 100% | 82% | 1.5 s |
+| `ministral-14b-2512` | 14B | 87% | 78% | 82% | 40% | 62% | 1.3 s |
+| `ministral-8b-2512` | 8B | 90% | 82% | 81% | 100% | 60% | 1.3 s |
+| `ministral-3b-2512` | 3B | 76% | 62% | 67% | 0% | 40% | 1.1 s |
+
+**`gpt-6-luna` runs the bot.** Mistral Medium 3.5 matched it on almost everything and wrote slightly weaker example sentences. The smaller Ministral models answered quickly, but failed in ways a learner would notice:
+
+- Asking *"Would you like to save this?"* in text instead of calling the tool.
+- Reversing the language direction, for example reading *"domani en français"* (Italian) as English on 8B.
+- Changing the meaning: *"j'ai hâte"* (I can't wait) became *"ho fretta"* (I'm in a hurry) on 8B.
+
+Read the numbers with care: the prompt was tuned on `gpt-6-luna`, the set is small, `example_changed` is a single case, and a missing tool call also scores zero on the argument and sentence scorers. Times are indicative and not strictly comparable: Medium 3.5 and Small 4 ran one case at a time (`CONCURRENCY=1`), the others in parallel. To run another model: `MODEL=ministral-8b-2512 RUNS=5 npm run eval`.
+
 `evals/task.ts` holds a copy of the `save_translation` definition. Keep it in step with the MCP server.

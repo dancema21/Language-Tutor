@@ -1,4 +1,5 @@
 // One agent turn, as the evals run it. Tools are fakes: nothing is saved.
+import { createMistral } from "@ai-sdk/mistral";
 import { tool, type ToolSet, type UIMessage } from "ai";
 import { z } from "zod";
 import { streamAgent } from "../src/agent-core";
@@ -43,10 +44,14 @@ const mcpTools: ToolSet = {
   }),
 };
 
+// Mistral models go to Mistral's API, any other name to OpenAI.
+const mistral = createMistral({ apiKey: process.env.MISTRAL_API_KEY?.trim() });
+const languageModel = (model: string) => (/^(ministral|mistral)-/.test(model) ? mistral(model) : undefined);
+
 export async function runAgent(input: string, model: string, previous?: Previous): Promise<AgentOutput> {
   const tools = { ...proposalOnly(mcpTools, async () => {}), start_flashcards: flashcardTool(() => {}) };
   const result = await streamAgent(
-    { apiKey: process.env.OPENAI_API_KEY!, model },
+    { apiKey: process.env.OPENAI_API_KEY!, model, languageModel: languageModel(model) },
     [...(previous ? earlierTurn(previous) : []), userMessage("1", input)],
     tools,
     async () => {},
