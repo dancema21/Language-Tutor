@@ -115,14 +115,14 @@ The dataset is `evals/datasets/golden.json`: direct words, phrases, idioms, a fo
 
 Which model should run the agent? Same prompt, tools, judge (`gpt-6.2-sol`) and 21 cases, each run 5 times.
 
-| Model | Size (parameters) | Price per 1M tokens (input / output) | `tool_call` | `languages` | `translation` | `example_changed` | `sentences` | Average | Time per case |
+| Model | Size (parameters) | Price per 1M tokens (input / output) | Average | `tool_call` | `languages` | `translation` | `example_changed` | `sentences` | Time per case |
 |---|---|---|---|---|---|---|---|---|---|
-| `gpt-6-luna` | not disclosed | $0.10 / $0.50 | 100% | 100% | 100% | 100% | 98% | 99.6% | 1.8 s |
-| `mistral-medium-3-5` (Medium 3.5) | 128B | $1.50 / $7.50 | 95% | 100% | 100% | 100% | 96% | 98.2% | 0.8 s |
-| `mistral-small-2603` (Small 4) | 119B, 6B active | $0.15 / $0.60 | 95% | 92% | 83% | 100% | 82% | 90.5% | 1.6 s |
-| `ministral-8b-2512` | 8B | $0.15 / $0.15 | 100% | 88% | 94% | 100% | 70% | 90.4% | 1.6 s |
-| `ministral-3b-2512` | 3B | $0.10 / $0.10 | 84% | 69% | 76% | 100% | 43% | 74.3% | 1.1 s |
-| `ministral-14b-2512` | 14B | $0.20 / $0.20 | 95% | 78% | 89% | 0% | 76% | 67.5% | 1.4 s |
+| `gpt-6-luna` | not disclosed | $0.10 / $0.50 | 99.6% | 100% | 100% | 100% | 100% | 98% | 1.8 s |
+| `mistral-medium-3-5` (Medium 3.5) | 128B | $1.50 / $7.50 | 98.2% | 95% | 100% | 100% | 100% | 96% | 0.8 s |
+| `mistral-small-2603` (Small 4) | 119B, 6B active | $0.15 / $0.60 | 90.5% | 95% | 92% | 83% | 100% | 82% | 1.6 s |
+| `ministral-8b-2512` | 8B | $0.15 / $0.15 | 90.4% | 100% | 88% | 94% | 100% | 70% | 1.6 s |
+| `ministral-3b-2512` | 3B | $0.10 / $0.10 | 74.3% | 84% | 69% | 76% | 100% | 43% | 1.1 s |
+| `ministral-14b-2512` | 14B | $0.20 / $0.20 | 67.5% | 95% | 78% | 89% | 0% | 76% | 1.4 s |
 
 **`gpt-6-luna` runs the bot.** Mistral Medium 3.5 came closest, but costs more and proposed saving a thank-you message (*"merci, c'est très clair"*) as a translation. The smaller models failed in ways a learner would notice:
 
