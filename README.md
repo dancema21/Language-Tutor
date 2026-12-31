@@ -14,7 +14,7 @@ flowchart LR
     T <-- webhook --> H["Harness<br/>Cloudflare Worker + Durable Object"]
     H --> O[OpenAI]
     H -- MCP --> M["MCP server<br/>Render"]
-    C[claude.ai and other clients] -- MCP --> M
+    C[Mistral Vibe and other clients] -- MCP --> M
     M --> S[(Supabase)]
     E[Evals] --> O
     E --> B[Braintrust]
