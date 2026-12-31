@@ -77,8 +77,7 @@ The model has no memory, so each call rebuilds its context from what the chat's 
 - **Flashcards:** cards and button taps make no model calls. Only a one-line summary is added when a session ends.
 - **Save or Discard:** only the outcome is added to the history.
 - **Pending save and flashcard session:** stored under their own keys, apart from the chat history.
-
-**Trade-offs.** The window counts messages, not tokens, and older turns are dropped without a summary. This is enough for short, independent translation requests. Multi-turn evals would be needed to tune the window size.
+- **Context management:** up to 200 messages are kept per chat, and only the last 20 are sent to the model.
 
 ### Run locally
 
