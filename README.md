@@ -117,12 +117,12 @@ Which model should run the agent? Same prompt, tools, judge (`gpt-6.2-sol`) and 
 
 | Model | Size (parameters) | Price per 1M tokens (input / output) | `tool_call` | `languages` | `translation` | `example_changed` | `sentences` | Average | Time per case |
 |---|---|---|---|---|---|---|---|---|---|
-| `gpt-6-luna` | not disclosed | $0.10 / $0.50 | 100% | 100% | 100% | 100% | 98% | 99.4% | 1.8 s |
-| `mistral-medium-3-5` (Medium 3.5) | 128B | $1.50 / $7.50 | 95% | 100% | 100% | 100% | 96% | 97.7% | 0.8 s |
-| `mistral-small-2603` (Small 4) | 119B, 6B active | $0.15 / $0.60 | 95% | 92% | 83% | 100% | 82% | 88.1% | 1.6 s |
-| `ministral-8b-2512` | 8B | $0.15 / $0.15 | 100% | 88% | 94% | 100% | 70% | 88.1% | 1.6 s |
-| `ministral-14b-2512` | 14B | $0.20 / $0.20 | 95% | 78% | 89% | 0% | 76% | 84.4% | 1.4 s |
-| `ministral-3b-2512` | 3B | $0.10 / $0.10 | 84% | 69% | 76% | 100% | 43% | 67.9% | 1.1 s |
+| `gpt-6-luna` | not disclosed | $0.10 / $0.50 | 100% | 100% | 100% | 100% | 98% | 99.6% | 1.8 s |
+| `mistral-medium-3-5` (Medium 3.5) | 128B | $1.50 / $7.50 | 95% | 100% | 100% | 100% | 96% | 98.2% | 0.8 s |
+| `mistral-small-2603` (Small 4) | 119B, 6B active | $0.15 / $0.60 | 95% | 92% | 83% | 100% | 82% | 90.5% | 1.6 s |
+| `ministral-8b-2512` | 8B | $0.15 / $0.15 | 100% | 88% | 94% | 100% | 70% | 90.4% | 1.6 s |
+| `ministral-3b-2512` | 3B | $0.10 / $0.10 | 84% | 69% | 76% | 100% | 43% | 74.3% | 1.1 s |
+| `ministral-14b-2512` | 14B | $0.20 / $0.20 | 95% | 78% | 89% | 0% | 76% | 67.5% | 1.4 s |
 
 **`gpt-6-luna` runs the bot.** Mistral Medium 3.5 came closest, but costs more and proposed saving a thank-you message (*"merci, c'est très clair"*) as a translation. The smaller models failed in ways a learner would notice:
 
@@ -131,6 +131,6 @@ Which model should run the agent? Same prompt, tools, judge (`gpt-6.2-sol`) and 
 
 **One prompt fix, found by the evals:** Ministral often asked *"Would you like to save this?"* instead of calling the tool. After telling the model never to ask, `tool_call` rose from 90% to 100% on 8B and from 76% to 84% on 3B.
 
-Read the numbers with care: the prompt was tuned on `gpt-6-luna`, the set is small, the average leaves out `example_changed` because it is a single case, and a missing tool call also scores zero on the argument and sentence scorers. Times are indicative and not strictly comparable: Medium 3.5 and Small 4 ran one case at a time (`CONCURRENCY=1`), the others in parallel. To run another model: `MODEL=ministral-8b-2512 RUNS=5 npm run eval`.
+Read the numbers with care: the prompt was tuned on `gpt-6-luna`, the set is small, `example_changed` is a single case yet counts for a fifth of the average, and a missing tool call also scores zero on the argument and sentence scorers. Times are indicative and not strictly comparable: Medium 3.5 and Small 4 ran one case at a time (`CONCURRENCY=1`), the others in parallel. To run another model: `MODEL=ministral-8b-2512 RUNS=5 npm run eval`.
 
 `evals/task.ts` holds a copy of the `save_translation` definition. Keep it in step with the MCP server.
