@@ -36,6 +36,8 @@ What you can do in the chat.
 
 **Translate and save.** Send something like `manger en italien`. The bot shows the word, its translation and an example sentence, with **Save** and **Discard** buttons. The card then shows the result.
 
+**Voice messages.** Say your request instead of typing it, up to 60 seconds. It is transcribed with `gpt-transcribe` and then handled like a typed message. Voice is accepted in Greek, Italian, French, Spanish, English and Portuguese.
+
 **Flashcards.** Send something like `5 translations for italian`.
 
 - The language you practise is always the answer, whichever way the word was saved.
@@ -59,6 +61,7 @@ The agent loop, on Cloudflare Workers with the [Agents SDK](https://developers.c
 | `system-prompt.ts` | Instructions for the model |
 | `mcp.ts` | MCP client, and which tools the model may see |
 | `flashcards.ts` | The flashcard tool and card logic |
+| `voice.ts` | Turns a voice message into text |
 | `card.ts`, `telegram.ts` | Message formatting and Telegram API calls |
 
 **Tools the model sees**

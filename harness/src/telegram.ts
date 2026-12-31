@@ -6,6 +6,7 @@ export interface Update {
   update_id: number;
   message?: {
     text?: string;
+    voice?: { file_id: string; duration: number };
     chat: { id: number; type: string };
     from?: { id: number };
   };

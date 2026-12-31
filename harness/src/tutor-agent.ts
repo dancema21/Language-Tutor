@@ -14,8 +14,9 @@ import {
   type Session,
 } from "./flashcards";
 import { editCard, removeButtons, sendCard, sendMessage } from "./telegram";
+import { MAX_VOICE_SECONDS, transcribeVoice, UNSUPPORTED_REPLY } from "./voice";
 
-type Incoming = { chatId: number; text: string };
+type Incoming = { chatId: number; text?: string; voice?: { file_id: string; duration: number } };
 type Tap = { chatId: number; messageId: number; data: string };
 type Pending = { id: string; args: Translation };
 
@@ -55,7 +56,20 @@ export class TutorAgent extends AIChatAgent<Env> {
     await this.queue("reply", incoming, { retry: { maxAttempts: 1 } });
   }
 
-  async reply({ chatId, text }: Incoming) {
+  async reply({ chatId, text: typed, voice }: Incoming) {
+    // A voice message becomes text here; everything after is the same as typing it.
+    let text = typed;
+    if (voice) {
+      if (voice.duration > MAX_VOICE_SECONDS) {
+        return sendMessage(this.env, chatId, `Please keep voice messages under ${MAX_VOICE_SECONDS} seconds.`);
+      }
+      const heard = await transcribeVoice(this.env, voice.file_id);
+      if (!heard) return sendMessage(this.env, chatId, "Sorry, I couldn't understand that. Please try again.");
+      if ("unsupported" in heard) return sendMessage(this.env, chatId, UNSUPPORTED_REPLY);
+      text = heard.text;
+    }
+    if (!text) return;
+
     this.proposed = false;
     this.flashcardRequest = undefined;
     const result = await this.saveMessages((messages) => [

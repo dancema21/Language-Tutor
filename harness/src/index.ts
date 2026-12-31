@@ -32,6 +32,8 @@ export default {
       await agent.receiveTap(update_id, { chatId: chat.id, messageId: tap.message.message_id, data: tap.data });
     } else if (message?.text) {
       await agent.receive(update_id, { chatId: chat.id, text: message.text });
+    } else if (message?.voice) {
+      await agent.receive(update_id, { chatId: chat.id, voice: message.voice });
     }
     return new Response("ok");
   },
