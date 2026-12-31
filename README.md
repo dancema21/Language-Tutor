@@ -13,8 +13,10 @@ An AI agent for learning languages, used from Telegram. Ask for a translation, r
   <img src="docs/demo.gif" width="320" alt="Demo of the Telegram bot: saving a translation, a flashcard session, then changing an example sentence before saving">
 </p>
 
+## Architecture
+
 ```mermaid
-flowchart TD
+flowchart LR
     U[Telegram app] <--> T[Telegram servers]
     T <-- webhook --> W
     subgraph H["Harness: Cloudflare Worker + Durable Object"]
