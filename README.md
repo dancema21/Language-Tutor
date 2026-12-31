@@ -62,7 +62,23 @@ The agent loop, on Cloudflare Workers with the [Agents SDK](https://developers.c
 | `save_translation` | Stores a proposal and shows the confirmation card. It does not save |
 | `start_flashcards` | Starts a session. Cards are then driven by buttons, with no model calls |
 
-**Context.** Up to 200 messages are stored per chat, and the last 20 are sent to the model.
+### Context management
+
+The model has no memory, so each call rebuilds its context from what the chat's Durable Object stores.
+
+| Layer | Behaviour | Where |
+|---|---|---|
+| **Storage** | The history is persisted in the Durable Object's SQLite, up to 200 messages per chat. It survives restarts and deploys | `tutor-agent.ts` |
+| **Window** | Only the last 20 messages are sent, with the system prompt and the tool definitions | `agent-core.ts` |
+| **Safe trimming** | The cut is made on stored messages, before conversion to model format, so a tool call is never separated from its result | `agent-core.ts` |
+
+**Kept out of the model's context**
+
+- **Flashcards:** cards and button taps make no model calls. Only a one-line summary is added when a session ends.
+- **Save or Discard:** only the outcome is added to the history.
+- **Pending save and flashcard session:** stored under their own keys, apart from the chat history.
+
+**Trade-offs.** The window counts messages, not tokens, and older turns are dropped without a summary. This is enough for short, independent translation requests. Multi-turn evals would be needed to tune the window size.
 
 ### Run locally
 
