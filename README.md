@@ -9,7 +9,7 @@ An AI agent for learning languages, used from Telegram. Ask for a translation, r
 - **Evals and scorers:** a golden dataset graded by three code scorers and one LLM judge, tracked in Braintrust.
 
 <p align="center">
-  <img src="docs/demo.gif" width="320" alt="Demo of the Telegram bot: translating and saving a word, a flashcard session, then a follow-up question">
+  <img src="docs/demo.gif" width="320" alt="Demo of the Telegram bot: saving a translation, a flashcard session, then changing an example sentence before saving">
 </p>
 
 ```mermaid
