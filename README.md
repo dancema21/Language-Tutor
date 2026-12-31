@@ -14,7 +14,7 @@ An AI agent for learning languages, used from Telegram. Ask for a translation, r
 </p>
 
 ```mermaid
-flowchart LR
+flowchart TD
     U[Telegram app] <--> T[Telegram servers]
     T <-- webhook --> W
     subgraph H["Harness: Cloudflare Worker + Durable Object"]
