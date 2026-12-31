@@ -3,6 +3,7 @@
 An AI agent for learning languages, used from Telegram. Ask for a translation, review it with an example sentence, save it with one tap, and practise your saved words with flashcards.
 
 - **Human in the loop:** the model can only *propose* a save. Nothing is written until you tap **Save**.
+- **Context management:** up to 200 messages are kept per chat, and only the last 20 are sent to the model.
 - **One MCP server, several clients:** the same tools work from the Telegram agent and from apps such as claude.ai.
 - **Measured:** a golden dataset with code scorers and an LLM judge, tracked in Braintrust.
 
@@ -77,7 +78,6 @@ The model has no memory, so each call rebuilds its context from what the chat's 
 - **Flashcards:** cards and button taps make no model calls. Only a one-line summary is added when a session ends.
 - **Save or Discard:** only the outcome is added to the history.
 - **Pending save and flashcard session:** stored under their own keys, apart from the chat history.
-- **Context management:** up to 200 messages are kept per chat, and only the last 20 are sent to the model.
 
 ### Run locally
 
