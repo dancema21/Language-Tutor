@@ -113,24 +113,17 @@ The dataset is `evals/datasets/golden.json`: direct words, phrases, idioms, a fo
 
 ### Model comparison
 
-Which model should run the agent? Same prompt, tools, judge (`gpt-6.2-sol`) and 21 cases, each run 5 times.
+Which model should run the agent?
 
-| Model | Size (parameters) | Price per 1M tokens (input / output) | Average | `tool_call` | `languages` | `translation` | `example_changed` | `sentences` | Time per case |
-|---|---|---|---|---|---|---|---|---|---|
-| `gpt-6-luna` | not disclosed | $0.10 / $0.50 | 99.6% | 100% | 100% | 100% | 100% | 98% | 1.8 s |
-| `mistral-medium-3-5` (Medium 3.5) | 128B | $1.50 / $7.50 | 98.2% | 95% | 100% | 100% | 100% | 96% | 0.8 s |
-| `mistral-small-2603` (Small 4) | 119B, 6B active | $0.15 / $0.60 | 90.5% | 95% | 92% | 83% | 100% | 82% | 1.6 s |
-| `ministral-8b-2512` | 8B | $0.15 / $0.15 | 90.4% | 100% | 88% | 94% | 100% | 70% | 1.6 s |
-| `ministral-3b-2512` | 3B | $0.10 / $0.10 | 74.3% | 84% | 69% | 76% | 100% | 43% | 1.1 s |
-| `ministral-14b-2512` | 14B | $0.20 / $0.20 | 67.5% | 95% | 78% | 89% | 0% | 76% | 1.4 s |
+| Model | Size (parameters) | Price per 1M tokens (input / output) | Average | `tool_call` | `languages` | `translation` | `example_changed` | `sentences` |
+|---|---|---|---|---|---|---|---|---|
+| `gpt-6-luna` | not disclosed | $0.10 / $0.50 | 99.6% | 100% | 100% | 100% | 100% | 98% |
+| `mistral-medium-3-5` (Medium 3.5) | 128B | $1.50 / $7.50 | 98.2% | 95% | 100% | 100% | 100% | 96% |
+| `mistral-small-2603` (Small 4) | 119B, 6B active | $0.15 / $0.60 | 90.5% | 95% | 92% | 83% | 100% | 82% |
+| `ministral-8b-2512` | 8B | $0.15 / $0.15 | 90.4% | 100% | 88% | 94% | 100% | 70% |
+| `ministral-3b-2512` | 3B | $0.10 / $0.10 | 74.3% | 84% | 69% | 76% | 100% | 43% |
+| `ministral-14b-2512` | 14B | $0.20 / $0.20 | 67.5% | 95% | 78% | 89% | 0% | 76% |
 
-**`gpt-6-luna` runs the bot.** Mistral Medium 3.5 came closest, but costs more and proposed saving a thank-you message (*"merci, c'est très clair"*) as a translation. The smaller models failed in ways a learner would notice:
-
-- Reversing the language direction, for example reading *"manger en italien"* as English on 8B and 14B.
-- Changing the meaning: *"j'ai hâte"* (I can't wait) became *"ho fretta"* (I'm in a hurry) on 8B.
-
-**One prompt fix, found by the evals:** Ministral often asked *"Would you like to save this?"* instead of calling the tool. After telling the model never to ask, `tool_call` rose from 90% to 100% on 8B and from 76% to 84% on 3B.
-
-Read the numbers with care: the prompt was tuned on `gpt-6-luna`, the set is small, `example_changed` is a single case yet counts for a fifth of the average, and a missing tool call also scores zero on the argument and sentence scorers. Times are indicative and not strictly comparable: Medium 3.5 and Small 4 ran one case at a time (`CONCURRENCY=1`), the others in parallel. To run another model: `MODEL=ministral-8b-2512 RUNS=5 npm run eval`.
+Each model ran the eval 5 times on the same 21 cases, with the same prompt and tools.
 
 `evals/task.ts` holds a copy of the `save_translation` definition. Keep it in step with the MCP server.
