@@ -8,6 +8,10 @@ An AI agent for learning languages, used from Telegram. Ask for a translation, r
 - **One MCP server, several clients:** the same tools work from the Telegram agent and from apps such as Vibe from Mistral.
 - **Evals and scorers:** a golden dataset graded by three code scorers and one LLM judge, tracked in Braintrust.
 
+<p align="center">
+  <img src="docs/demo.gif" width="320" alt="Demo of the Telegram bot: translating and saving a word, a flashcard session, then a follow-up question">
+</p>
+
 ```mermaid
 flowchart LR
     U[Telegram app] <--> T[Telegram servers]
