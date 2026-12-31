@@ -2,6 +2,7 @@
 
 An AI agent for learning languages, used from Telegram. Ask for a translation, review it with an example sentence, save it with one tap, and practise your saved words with flashcards.
 
+- **Text or voice:** type your request in Telegram or say it in a voice message.
 - **Tools:** the model has two, `save_translation` to propose a save and `start_flashcards` to start a practice session.
 - **Context management:** up to 200 messages are kept per chat, and only the last 20 are sent to the model.
 - **Human in the loop:** the model can only *propose* a save. Nothing is written until you tap **Save**.
@@ -15,9 +16,17 @@ An AI agent for learning languages, used from Telegram. Ask for a translation, r
 ```mermaid
 flowchart LR
     U[Telegram app] <--> T[Telegram servers]
-    T <-- webhook --> H["Harness<br/>Cloudflare Worker + Durable Object"]
-    H --> O[OpenAI]
-    H -- MCP --> M["MCP server<br/>Render"]
+    T <-- webhook --> W
+    subgraph H["Harness: Cloudflare Worker + Durable Object"]
+        W{Text or voice?}
+        V["Transcription LLM<br/>gpt-transcribe"]
+        A["Agent"]
+        W -- text --> A
+        W -- voice --> V
+        V -- transcript --> A
+    end
+    A <--> O["Agent LLM<br/>gpt-6-luna"]
+    A -- MCP --> M["MCP server<br/>Render"]
     C[Mistral Vibe and other clients] -- MCP --> M
     M --> S[(Supabase)]
     E[Evals] --> O
